@@ -14,7 +14,7 @@ export default {
       email:         { type: DataTypes.STRING(255), allowNull: false, unique: true },
       password_hash: { type: DataTypes.STRING(255), allowNull: false }, 
       role: {
-        type: DataTypes.ENUM('admin', 'operations', 'finance'),
+        type: DataTypes.ENUM('admin', 'operations'),
         allowNull: false,
       },
       status: {

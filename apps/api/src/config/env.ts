@@ -21,11 +21,15 @@ const envSchema = z.object({
     .default('1h'),
 
   TELEGRAM_BOT_TOKEN: z.string().min(10, 'TELEGRAM_BOT_TOKEN must be at least 10 characters'),
+  TELEGRAM_BOT_USERNAME: z.string().trim().optional(),
+  TELEGRAM_WEBHOOK_SECRET: z.string().trim().optional(),
+  // Shared staff operational channel (group or channel chat ID).
+  TELEGRAM_STAFF_GROUP_CHAT_ID: z.string().trim().optional(),
 
   // Read comma-separated origins and convert them into an array of strings.
   CORS_ORIGINS: z
     .string()
-    .default('http://localhost:5173,http://localhost:3000')
+    .default('http://localhost:5173,http://localhost:5174,http://localhost:3000')
     .transform((value) =>
       value
         .split(',')
@@ -35,4 +39,17 @@ const envSchema = z.object({
 });
 
 // .parse() throws a detailed error if validation fails → app won't start with bad config
-export const env = envSchema.parse(process.env);
+export const env = envSchema
+  .refine(
+    (data) => {
+      if (data.NODE_ENV === 'production') {
+        return typeof data.TELEGRAM_WEBHOOK_SECRET === 'string' && data.TELEGRAM_WEBHOOK_SECRET.length >= 16;
+      }
+      return true;
+    },
+    {
+      message: 'TELEGRAM_WEBHOOK_SECRET must be at least 16 characters in production to secure Telegram webhooks',
+      path: ['TELEGRAM_WEBHOOK_SECRET'],
+    },
+  )
+  .parse(process.env);
